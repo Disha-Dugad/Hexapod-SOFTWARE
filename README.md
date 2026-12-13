@@ -40,3 +40,23 @@ The included tests document expected behavior, but require the additional module
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Additional modules added
+
+- `hexapod/protocol.py` — fixed 47-byte binary command frame, CRC32 validation, streaming decoder, command identifiers, and wrap-safe sequence comparison.
+- `hexapod/gripper.py` — optional one- or two-servo gripper validation, calibration fingerprint, position-to-pulse mapping, and neutral reset.
+- `tests/test_browser_integration.py` — launches the browser test server and Node-based GUI test in manual/hardware modes, with and without the test gripper.
+
+### Browser integration test dependencies
+
+The integration runner expects these companion files, which have not yet been supplied:
+
+- `tests/browser_server.py`
+- `tests/test_browser.cjs`
+
+It also requires Node.js available as `node` on the system path. The test runner is therefore present, but cannot run until those companion files are added.
+
+### Protocol and gripper notes
+
+The protocol encoder relies on Python's `struct.pack` validation for the 18 unsigned 16-bit servo values. The decoder scans for the frame magic and discards bytes until it finds a CRC-valid frame. Gripper actuation remains disabled unless the configuration explicitly enables it and includes measured calibration and non-conflicting servo channels.
